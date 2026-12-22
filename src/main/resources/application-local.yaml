@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/notealone
+    username: notealone
+    password: local1234 # 로컬 전용
+  jpa:
+    hibernate:
+      ddl-auto: update # Flyway를 넣을 때 validate로 변경

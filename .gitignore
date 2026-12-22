@@ -37,3 +37,8 @@ out/
 .vscode/
 
 .omc
+
+### Env ###
+.env
+.env.*
+!.env.example
