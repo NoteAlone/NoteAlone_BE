@@ -47,3 +47,20 @@
 - 컨트롤러에서 예외를 처리하지 않는다. `GlobalExceptionHandler`가 처리하고 로그도 남긴다.
 - 에러 메시지는 사용자가 읽을 수 있는 문장으로 쓰고 마침표로 끝낸다. 내부 정보나 사용자가 쓴 내용은 넣지 않는다.
 - 요청 값의 형식은 DTO에서 Bean Validation으로 검사하고, 어노테이션마다 `message`를 적는다. DB 조회가 필요한 규칙은 service에서 검사한다.
+
+## API 문서
+
+- 실패 응답은 `@ApiResponse`로 적지 않고 `ErrorCode` Enum에서 가져온다. 메시지나 상태 코드는 Enum만 고치면 문서도 바뀐다.
+- `400 INVALID_REQUEST`(입력값이 있는 API)와 `500 INTERNAL_ERROR`는 자동으로 붙으므로 적지 않는다.
+- 도메인 에러는 API 메서드에 `@{Domain}Errors`로 적는다. 다른 도메인의 에러도 나면 그 도메인의 어노테이션을 함께 붙인다. 예: `@DiaryErrors(DiaryErrorCode.DIARY_NOT_FOUND)`
+- API가 새 에러를 던지게 되면 어노테이션에도 추가한다. 빠뜨려도 테스트가 잡지 못하므로 리뷰에서 확인한다.
+- 어노테이션은 도메인의 첫 에러를 만들 때 `{Domain}ErrorCode`와 같은 `code` 패키지에 만든다.
+
+```java
+@ErrorCodeDocs
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface DiaryErrors {
+    DiaryErrorCode[] value();
+}
+```

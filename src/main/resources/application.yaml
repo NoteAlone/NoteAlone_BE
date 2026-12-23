@@ -14,3 +14,10 @@ spring:
       pageable:
         one-indexed-parameters: true # 요청의 페이지 번호도 1부터 시작
         max-page-size: 200
+
+springdoc: # API 문서는 기본으로 끄고, 필요한 프로필에서만 켠다
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+  default-produces-media-type: application/json

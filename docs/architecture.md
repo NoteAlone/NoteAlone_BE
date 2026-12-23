@@ -21,7 +21,7 @@ com.notealone
 │  ├─ repository
 │  ├─ domain         // Entity, Enum
 │  ├─ dto            // Request, Response
-│  └─ code           // DiarySuccessCode, DiaryErrorCode
+│  └─ code           // DiarySuccessCode, DiaryErrorCode, DiaryErrors
 ├─ report            // 주간 감정 리포트
 ├─ character         // 캐릭터 성장, 방 꾸미기, 보상
 ├─ counseling        // 상담소, 상담 일정, 회기 메모
