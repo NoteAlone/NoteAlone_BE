@@ -30,3 +30,20 @@
 
 - `if`, `for`, `while`은 본문이 한 줄이어도 중괄호를 쓴다.
 - 와일드카드(`*`) import를 쓰지 않는다.
+
+## 응답
+
+- 컨트롤러는 `BaseResponse.success(DiarySuccessCode.DIARY_CREATED, data)`를 그대로 반환한다. `ResponseEntity`를 직접 만들지 않는다.
+- Entity를 반환하지 않고 Response DTO로 바꾼다. 목록은 `PageResponse.from(page)`로 감싼다. 페이지 번호는 요청과 응답 모두 1부터 시작한다.
+- 성공 상태는 생성만 `201`, 나머지는 `200`이다.
+- 성공 응답의 `code`는 HTTP 상태 숫자, 실패 응답의 `code`는 `ErrorCode` Enum에 문자열로 적은 에러 이름이다. 예: `DIARY_NOT_FOUND("DIARY_NOT_FOUND", HttpStatus.NOT_FOUND, "존재하지 않는 일기입니다.")`
+- 앱에 한번 나간 에러 `code` 값은 바꾸거나 다른 뜻으로 다시 쓰지 않는다. 업데이트하지 않은 앱이 그 값으로 에러를 구분한다. Enum 상수 이름은 바꿔도 된다.
+- 에러 `code` 값은 도메인이 달라도 겹치면 안 된다. 겹치면 `ErrorCodeTest`가 실패한다.
+
+## 예외
+
+- 비즈니스 예외는 `BusinessException` 하나만 쓴다. 도메인별 예외 클래스를 만들지 않고 `{Domain}ErrorCode`에 상수를 추가한다.
+- 다른 예외를 잡아 바꿔 던질 때는 `new BusinessException(errorCode, e)`처럼 원인을 넘긴다.
+- 컨트롤러에서 예외를 처리하지 않는다. `GlobalExceptionHandler`가 처리하고 로그도 남긴다.
+- 에러 메시지는 사용자가 읽을 수 있는 문장으로 쓰고 마침표로 끝낸다. 내부 정보나 사용자가 쓴 내용은 넣지 않는다.
+- 요청 값의 형식은 DTO에서 Bean Validation으로 검사하고, 어노테이션마다 `message`를 적는다. DB 조회가 필요한 규칙은 service에서 검사한다.

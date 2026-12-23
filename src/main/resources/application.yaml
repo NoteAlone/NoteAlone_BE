@@ -3,5 +3,14 @@ spring:
     name: notealone-server
   profiles:
     default: local # 프로필을 따로 지정하지 않으면 local로 실행
+  datasource:
+    hikari:
+      data-source-properties:
+        logServerErrorDetail: false # DB 에러 메시지에 저장하려던 행(일기 본문 등)이 담기지 않게 한다
   jpa:
     open-in-view: false
+  data:
+    web:
+      pageable:
+        one-indexed-parameters: true # 요청의 페이지 번호도 1부터 시작
+        max-page-size: 200
