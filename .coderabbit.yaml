@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "ko-KR"
+
+tone_instructions: "한국어 존댓말로 간결하게 작성하고, 문제의 이유와 수정 방법을 함께 제시해주세요."
+
+reviews:
+  profile: "chill"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches: # 정규식이라 이름이 정확히 같은 브랜치만 잡히게 ^, $를 붙인다
+      - "^develop$"
+      - "^main$"
+
+  path_filters:
+    - "!build/**"
+    - "!.gradle/**"
+    - "!.idea/**"
+    - "!**/*.class"
+
+  path_instructions:
+    - path: "src/main/java/**/*.java"
+      instructions: |
+        - 버그 및 예외 처리: NullPointerException, 리소스 누수, 동시성 문제 등 잠재적 버그가 있는지 확인해주세요.
+        - 코드 품질 및 가독성: 클린 코드 원칙, 네이밍 적절성, 메서드 분리 필요성을 확인해주세요.
+        - 성능 및 효율성: 불필요한 연산, 비효율적인 루프, N+1 문제 등 쿼리 최적화가 필요한지 확인해주세요.
+        - 보안: 하드코딩된 시크릿, 인젝션 취약점 등 보안 위험 요소가 있는지 확인해주세요.
+        - 비즈니스 예외는 BusinessException과 도메인별 ErrorCode로 처리하는지 확인해주세요. 도메인별 예외 클래스는 만들지 않습니다.
+        - 일기와 대화 본문, 비밀번호, 토큰, 개인정보 등 민감 정보를 로그나 예외 메시지에 남기지 않는지 확인해주세요. 로그에는 ID만 남깁니다.
+        - 다른 도메인의 repository를 직접 쓰지 않고 그 도메인의 service를 호출하는지 확인해주세요.
+
+    - path: "src/main/java/**/*Controller.java"
+      instructions: |
+        - HTTP 메서드와 URL 설계가 RESTful 컨벤션에 맞는지 확인해주세요.
+        - 모든 응답을 BaseResponse로 감싸고, ResponseEntity를 직접 만들지 않는지 확인해주세요.
+        - 엔티티를 요청/응답으로 직접 사용하지 않고 DTO로 변환하는지 확인해주세요.
+        - @Valid 또는 @Validated를 통한 입력값 검증이 적절히 적용되었는지 확인해주세요.
+        - API가 던지는 도메인 에러가 @{Domain}Errors 어노테이션에 빠짐없이 적혔는지 확인해주세요.
+
+    - path: "src/main/java/**/*Service.java"
+      instructions: |
+        - 비즈니스 로직이 Service 레이어에 집중되어 있는지 확인해주세요.
+        - @Transactional 범위가 적절한지 확인해주세요. 읽기 전용 메서드에는 readOnly = true를 권장해주세요.
+        - LLM, TTS 같은 외부 AI 호출이 DB 트랜잭션 밖에서, 인터페이스를 통해 이루어지는지 확인해주세요.
+
+    - path: "src/main/java/**/*Repository.java"
+      instructions: |
+        - N+1 문제가 발생할 수 있는 쿼리가 있는지 확인해주세요.
+        - 메서드 이름이 지나치게 길어지는 복잡한 쿼리는 JPQL 사용을 고려해주세요.
+
+    - path: "src/main/java/**/domain/*.java"
+      instructions: |
+        - 연관관계 편의 메서드가 올바르게 작성되었는지 확인해주세요.
+        - 양방향 관계에서 무한 순환 참조 위험이 없는지 확인해주세요.
+        - Lombok의 @Data 대신 @Getter 사용을 권장해주세요.
+        - @Setter를 사용하지 않고, 상태 변경은 의미 있는 메서드로 하는지 확인해주세요.
+        - 연관관계가 LAZY 로딩인지 확인해주세요.
+        - Entity가 바뀌면 같은 PR에 Flyway 마이그레이션 SQL이 있는지 확인해주세요.
+
+    - path: "src/main/resources/db/migration/*.sql"
+      instructions: |
+        - 이미 있던 마이그레이션 파일을 고치지 않고 새 버전 파일을 추가했는지 확인해주세요.
+        - 버전 번호가 기존 파일과 겹치거나 더 작지 않은지 확인해주세요.
+        - 컬럼 삭제나 이름 변경은 이전 버전 앱이 계속 동작할 수 있는지 확인해주세요.
+
+    - path: "src/test/java/**/*.java"
+      instructions: |
+        - 테스트 메서드명이 한국어 또는 영어로 의도를 명확히 설명하는지 확인해주세요.
+        - given/when/then 구조가 명확한지 확인해주세요.
+
+# AGENTS.md와 CLAUDE.md는 자동으로 읽는다. docs/는 따로 연결해야 코드 리뷰에 적용된다
+knowledge_base:
+  code_guidelines:
+    filePatterns:
+      - files: "docs/architecture.md, docs/convention.md"
+        applyTo: "src/**"
