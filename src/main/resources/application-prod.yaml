@@ -1,0 +1,19 @@
+# 값은 서버의 .env 파일에서 환경 변수로 받는다
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate # 테이블은 Flyway로만 바꾼다
+
+server:
+  forward-headers-strategy: framework # Nginx가 넘긴 원래 주소(프로토콜, 호스트)를 쓴다
+  shutdown: graceful
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}

@@ -1,0 +1,39 @@
+# 서버(EC2)에서 deploy.sh가 실행한다. 로컬 DB는 저장소 루트의 docker-compose.yml을 쓴다
+name: notealone
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
+services:
+  app:
+    image: ${APP_IMAGE}
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        format: raw # 비밀번호에 $나 #이 있어도 적은 그대로 읽는다
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      TZ: Asia/Seoul
+      JAVA_TOOL_OPTIONS: -Xmx512m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    logging: *logging
+
+  nginx:
+    image: nginx:1.30-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx:/etc/nginx/conf.d:ro # 파일 하나만 연결하면 설정을 바꿔도 반영되지 않아 폴더째 연결한다
+    depends_on:
+      app:
+        condition: service_healthy
+    logging: *logging

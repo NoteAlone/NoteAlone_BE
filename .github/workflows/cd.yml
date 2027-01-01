@@ -1,0 +1,110 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 배포는 한 번에 하나만 한다. 진행 중인 배포는 취소하지 않는다
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/notealone/notealone-server:${{ github.sha }}
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write # GHCR에 이미지 올리기
+      id-token: write # AWS 권한 받기 (OIDC)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Start PostgreSQL
+        run: docker compose up -d --wait --wait-timeout 60
+
+      - name: Build & Test
+        run: ./gradlew build
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build & Push image
+        run: |
+          docker build --pull -t "$IMAGE" .
+          docker push --quiet "$IMAGE"
+
+      - name: Prepare SSH
+        env:
+          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host ec2
+            HostName $EC2_HOST
+            User ubuntu
+            IdentityFile ~/.ssh/id_deploy
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            ConnectTimeout 10
+            ConnectionAttempts 6
+            ServerAliveInterval 15
+          EOF
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ap-northeast-2
+
+      # 보안 그룹의 22번 포트를 이 러너의 IP에만 열고, 아래 Close SSH에서 닫는다
+      - name: Open SSH
+        id: ssh
+        env:
+          SG_ID: ${{ secrets.EC2_SECURITY_GROUP_ID }}
+        run: |
+          cidr="$(curl -fsS --retry 3 https://checkip.amazonaws.com)/32"
+          echo "cidr=$cidr" >> "$GITHUB_OUTPUT"
+          aws ec2 authorize-security-group-ingress --group-id "$SG_ID" \
+            --protocol tcp --port 22 --cidr "$cidr" > /dev/null
+
+      - name: Deploy
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ github.token }} # 이 작업이 끝나면 만료된다
+        run: |
+          ssh ec2 'mkdir -p ~/notealone'
+          scp -r deploy/. ec2:notealone/
+          printf '%s' "$GHCR_TOKEN" | ssh ec2 "docker login ghcr.io -u '$GHCR_USER' --password-stdin" > /dev/null
+          ssh ec2 "trap 'docker logout ghcr.io > /dev/null' EXIT; ~/notealone/deploy.sh '$IMAGE'"
+
+      - name: Close SSH
+        if: always() && steps.ssh.outputs.cidr != ''
+        env:
+          SG_ID: ${{ secrets.EC2_SECURITY_GROUP_ID }}
+          CIDR: ${{ steps.ssh.outputs.cidr }}
+        run: |
+          aws ec2 revoke-security-group-ingress --group-id "$SG_ID" \
+            --protocol tcp --port 22 --cidr "$CIDR" > /dev/null

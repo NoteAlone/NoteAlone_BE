@@ -75,12 +75,20 @@ public class ElevenLabsTtsClient implements TtsClient {
 ## DB
 
 - PostgreSQL을 쓴다.
-- 스키마 변경은 Flyway로 관리하기로 했지만 아직 넣지 않았다. 그전까지 로컬은 `ddl-auto: update`로 동작한다.
+- 스키마 변경은 Flyway로 관리하기로 했지만 아직 넣지 않았다. 그전까지 로컬은 `ddl-auto: update`로 동작한다. 배포 서버(`prod`)는 `validate`라서, Entity를 처음 배포하기 전에 Flyway를 넣어야 한다.
 - Flyway를 넣은 뒤에는 아래 규칙을 따른다.
   - `src/main/resources/db/migration`에 `V1__create_diary.sql` 같은 SQL 파일을 추가한다.
   - 이미 적용된 파일은 고치지 않고 새 버전 파일을 만든다.
   - `ddl-auto`는 `validate`로 둔다.
   - PR을 합치기 전에 버전 번호가 겹치지 않는지 확인한다.
+
+## 배포
+
+- `main`에 push되면 `.github/workflows/cd.yml`이 테스트, Docker 이미지 생성(GHCR), EC2 배포를 한다.
+- EC2 한 대에서 Nginx와 앱을 Docker로 띄우고 DB는 RDS를 쓴다. 설정은 `deploy/`에 있고, EC2에서 직접 고치면 다음 배포 때 덮어쓴다.
+- 비밀번호 같은 값은 EC2의 `~/notealone/.env`에만 둔다. 새 환경 변수가 필요한 코드는 `.env`에 값을 넣은 뒤 배포한다.
+- 헬스체크에 실패하면 이전 이미지로 되돌린다. DB는 되돌리지 않으므로 컬럼 삭제나 이름 변경은 그 컬럼을 쓰지 않는 버전을 배포한 다음에 한다.
+- 저장소가 공개라 Actions 로그도 공개된다. 배포 중에 앱 로그를 출력하지 않는다.
 
 ## 도메인 규칙
 
