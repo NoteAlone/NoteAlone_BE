@@ -5,7 +5,7 @@ spring:
     password: local1234 # 로컬 전용
   jpa:
     hibernate:
-      ddl-auto: update # Flyway를 넣을 때 validate로 변경
+      ddl-auto: validate # 테이블은 Flyway로만 바꾼다
 
 springdoc:
   api-docs:

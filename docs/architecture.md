@@ -75,12 +75,10 @@ public class ElevenLabsTtsClient implements TtsClient {
 ## DB
 
 - PostgreSQL을 쓴다.
-- 스키마 변경은 Flyway로 관리하기로 했지만 아직 넣지 않았다. 그전까지 로컬은 `ddl-auto: update`로 동작한다. 배포 서버(`prod`)는 `validate`라서, Entity를 처음 배포하기 전에 Flyway를 넣어야 한다.
-- Flyway를 넣은 뒤에는 아래 규칙을 따른다.
-  - `src/main/resources/db/migration`에 `V1__create_diary.sql` 같은 SQL 파일을 추가한다.
-  - 이미 적용된 파일은 고치지 않고 새 버전 파일을 만든다.
-  - `ddl-auto`는 `validate`로 둔다.
-  - PR을 합치기 전에 버전 번호가 겹치지 않는지 확인한다.
+- 스키마 변경은 Flyway로만 한다. 앱이 시작할 때 아직 적용하지 않은 SQL을 실행하고, 그다음 Hibernate가 Entity와 테이블이 맞는지 검사한다(`ddl-auto: validate`).
+- Entity를 추가하거나 바꾸면 같은 PR에 `src/main/resources/db/migration/V1__create_diary.sql` 같은 SQL 파일을 추가한다.
+- 이미 적용된 파일은 고치지 않고 새 버전 파일을 만든다.
+- PR을 합치기 전에 버전 번호가 겹치지 않는지 확인한다.
 
 ## 배포
 
