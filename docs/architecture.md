@@ -79,6 +79,7 @@ public class ElevenLabsTtsClient implements TtsClient {
 - Entity를 추가하거나 바꾸면 같은 PR에 `src/main/resources/db/migration/V1__create_diary.sql` 같은 SQL 파일을 추가한다.
 - 이미 적용된 파일은 고치지 않고 새 버전 파일을 만든다.
 - 머지하기 직전에 내 SQL 파일의 버전이 `develop`에 있는 가장 큰 버전보다 큰지 확인한다. 아니면 번호를 맨 뒤로 바꾼다. 더 큰 버전이 이미 적용된 DB에 작은 버전이 나중에 들어오면 앱이 시작되지 않는다.
+- DB를 바꾸는 핫픽스를 배포했으면 `develop`에 합칠 때 아직 배포하지 않은 SQL 파일의 번호를 핫픽스보다 뒤로 바꾼다. 바꾸기 전 번호를 이미 적용한 로컬 DB는 초기화한다.
 
 ## 배포
 
