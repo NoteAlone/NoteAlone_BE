@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.notealone.TestcontainersConfiguration;
 import com.notealone.global.code.ErrorCode;
 import com.notealone.global.code.ErrorCodeDocs;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -31,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(ErrorResponseCustomizerTest.TestController.class)
+@Import({TestcontainersConfiguration.class, ErrorResponseCustomizerTest.TestController.class})
 class ErrorResponseCustomizerTest {
 
     @Autowired private MockMvc mockMvc;

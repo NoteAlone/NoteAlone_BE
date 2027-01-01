@@ -27,10 +27,6 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      # 테스트가 local 프로필로 실행되므로 로컬과 같은 DB를 띄운다
-      - name: Start PostgreSQL
-        run: docker compose up -d --wait --wait-timeout 60
-
-      # Spotless 형식 검사 + 컴파일 + 테스트
+      # Spotless 형식 검사 + 컴파일 + 테스트. 테스트용 DB는 Testcontainers가 띄운다
       - name: Build & Test
         run: ./gradlew build

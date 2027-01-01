@@ -6,10 +6,10 @@ Java 21, Spring Boot 4.1, Gradle, Spring Data JPA, PostgreSQL을 쓴다. 서버 
 ## 명령어
 
 ```bash
-docker compose up -d      # 로컬 DB 실행. 앱 실행과 테스트 전에 먼저 띄운다
+docker compose up -d      # 로컬 DB 실행. 앱을 실행하기 전에 먼저 띄운다
 ./gradlew bootRun         # 앱 실행 (기본 프로필: local)
 ./gradlew spotlessApply   # 코드 형식 자동 수정
-./gradlew build           # 형식 검사 + 컴파일 + 테스트
+./gradlew build           # 형식 검사 + 컴파일 + 테스트. Docker가 켜져 있어야 한다
 ./gradlew test --tests '*DiaryServiceTest'   # 테스트 하나만 실행
 ```
 
