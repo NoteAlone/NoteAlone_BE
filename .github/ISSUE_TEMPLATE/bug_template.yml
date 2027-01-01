@@ -1,0 +1,70 @@
+name: 🐛 BUG
+description: 발견한 버그를 기록하고 수정할 때 사용해 주세요.
+title: "[FIX] "
+labels: ["fix"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        
+        ### 🐛 Bug Report
+        
+        버그를 재현하고 수정할 수 있도록 정보를 작성해 주세요.
+
+  - type: textarea
+    attributes:
+      label: 📌 버그 설명
+      description: 어떤 문제가 발생했는지 설명해 주세요.
+      placeholder: |
+        예) 만료된 액세스 토큰으로 API를 호출했을 때 500 오류가 발생합니다.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: 🔁 재현 방법
+      description: 버그가 발생하는 순서를 작성해 주세요.
+      placeholder: |
+        1. 로그인 API 호출
+        2. 액세스 토큰 만료 후 API 호출
+        3. 500 오류 확인
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: 🎯 기대 동작
+      description: 정상적으로 동작했을 때의 결과를 작성해 주세요.
+      placeholder: |
+        예) 만료된 토큰에 대해 401 Unauthorized를 반환해야 합니다.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: 📸 에러 로그 및 스크린샷
+      description: 관련 로그나 스크린샷을 첨부해 주세요. 민감 정보는 제거해 주세요.
+      placeholder: |
+        에러 로그 또는 이미지를 첨부해 주세요.
+    validations:
+      required: false
+
+  - type: dropdown
+    attributes:
+      label: 🖥️ 발생 환경
+      options:
+        - local
+        - dev
+        - prod
+        - 기타
+    validations:
+      required: true
+
+  - type: input
+    attributes:
+      label: 🔗 관련 API
+      placeholder: 예) POST /api/v1/auth/refresh
+    validations:
+      required: false
