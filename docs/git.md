@@ -66,5 +66,5 @@
 
 ## 머지
 
-- 작업 브랜치 → `develop`은 Squash and merge, `develop` → `main`은 Rebase merge를 쓴다.
+- 작업 브랜치 → `develop`은 Squash and merge, `main`으로 가는 PR(`develop`, `hotfix/*`)은 Merge commit을 쓴다.
 - 최소 1명이 승인한 뒤 PR 작성자가 직접 머지하고, 작업 브랜치를 삭제한다.
