@@ -19,7 +19,7 @@ Java 코드를 고쳤으면 `spotlessApply`를 실행하고 `build`가 통과하
 
 - 일기와 대화 본문은 로그나 예외 메시지에 남기지 않는다. 정신건강과 관련된 민감 정보다. 로그에는 ID만 남긴다.
 - API 키와 비밀번호를 커밋하지 않는다. 예외는 `application-local.yaml`과 `docker-compose.yml`에 있는 로컬 DB 비밀번호뿐이다.
-- 다른 도메인의 repository를 직접 쓰지 않는다. 그 도메인의 service를 호출한다.
+- 다른 도메인의 repository와 Entity를 직접 쓰지 않는다. 그 도메인의 service를 호출한다. Enum은 쓸 수 있다.
 - LLM, TTS 같은 외부 API는 인터페이스로만 호출한다. 도메인 코드에서 회사 SDK나 API를 직접 부르지 않는다.
 - 외부 AI 호출은 DB 트랜잭션 밖에서 한다.
 - `docs/architecture.md`의 "아직 정하지 않은 것"에 걸리는 작업은 임의로 정하지 말고 먼저 물어본다.
