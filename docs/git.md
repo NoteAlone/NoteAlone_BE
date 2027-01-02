@@ -11,7 +11,7 @@
 | `feat/*`, `fix/*`, `refactor/*`, `chore/*` | 작업 브랜치 | `develop` | `develop` |
 | `hotfix/*` | 배포 환경 긴급 수정 | `main` | `main`, `develop` |
 
-- 이름은 `type/#이슈번호-작업-요약`으로 짓는다. 예: `feat/#12-kakao-login`
+- 이름은 `type/#이슈번호-작업-요약`으로 짓는다. 예: `feat/#12-google-login`
 - 설정, 의존성, 문서 작업은 `chore/*` 브랜치에서 한다.
 - 작업 요약은 영어 소문자와 하이픈으로 3단어 이내로 쓴다. 한글, 대문자, `_`, 개인 이름은 쓰지 않는다.
 - 작업 중 `develop`이 바뀌면 작업 브랜치에 `develop`을 merge한다.
@@ -24,7 +24,7 @@
 본문 (선택)
 ```
 
-예: `[feat/#12] 카카오 소셜 로그인 API 구현`
+예: `[feat/#12] 구글 소셜 로그인 API 구현`
 
 - 제목은 한국어 50자 이내, 명사형으로 끝내고 마침표를 찍지 않는다.
 - 이슈 번호를 반드시 붙인다. 번호를 모르면 지어내지 말고 물어본다.
@@ -53,7 +53,7 @@
 
 ## 이슈
 
-- 제목은 `[FEAT]`, `[FIX]`, `[CHORE]` 중 하나로 시작한다. 예: `[FEAT] 카카오 로그인 API 구현`. 설정, 의존성, 리팩터링, 문서 작업은 `[CHORE]`를 쓴다.
+- 제목은 `[FEAT]`, `[FIX]`, `[CHORE]` 중 하나로 시작한다. 예: `[FEAT] 구글 로그인 API 구현`. 설정, 의존성, 리팩터링, 문서 작업은 `[CHORE]`를 쓴다.
 - 담당자(Assignee)와 타입 라벨을 지정한다.
 
 ## PR
@@ -66,5 +66,5 @@
 
 ## 머지
 
-- 작업 브랜치 → `develop`은 Squash and merge, `develop` → `main`은 Rebase merge를 쓴다.
+- 작업 브랜치 → `develop`은 Squash and merge, `main`으로 가는 PR(`develop`, `hotfix/*`)은 Merge commit을 쓴다.
 - 최소 1명이 승인한 뒤 PR 작성자가 직접 머지하고, 작업 브랜치를 삭제한다.

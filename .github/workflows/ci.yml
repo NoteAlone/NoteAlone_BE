@@ -17,20 +17,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
           cache: gradle
 
-      # 테스트가 local 프로필로 실행되므로 로컬과 같은 DB를 띄운다
-      - name: Start PostgreSQL
-        run: docker compose up -d --wait --wait-timeout 60
-
-      # Spotless 형식 검사 + 컴파일 + 테스트
+      # Spotless 형식 검사 + 컴파일 + 테스트. 테스트용 DB는 Testcontainers가 띄운다
       - name: Build & Test
         run: ./gradlew build

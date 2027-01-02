@@ -78,7 +78,8 @@ public class ElevenLabsTtsClient implements TtsClient {
 - 스키마 변경은 Flyway로만 한다. 앱이 시작할 때 아직 적용하지 않은 SQL을 실행하고, 그다음 Hibernate가 Entity와 테이블이 맞는지 검사한다(`ddl-auto: validate`).
 - Entity를 추가하거나 바꾸면 같은 PR에 `src/main/resources/db/migration/V1__create_diary.sql` 같은 SQL 파일을 추가한다.
 - 이미 적용된 파일은 고치지 않고 새 버전 파일을 만든다.
-- PR을 합치기 전에 버전 번호가 겹치지 않는지 확인한다.
+- 머지하기 직전에 내 SQL 파일의 버전이 `develop`에 있는 가장 큰 버전보다 큰지 확인한다. 아니면 번호를 맨 뒤로 바꾼다. 더 큰 버전이 이미 적용된 DB에 작은 버전이 나중에 들어오면 앱이 시작되지 않는다.
+- DB를 바꾸는 핫픽스를 배포했으면 `develop`에 합칠 때 아직 배포하지 않은 SQL 파일의 번호를 기존 순서대로 핫픽스보다 뒤로 바꾼다. 바꾸기 전 번호를 이미 적용한 로컬 DB는 초기화한다.
 
 ## 배포
 
@@ -127,7 +128,7 @@ public class ElevenLabsTtsClient implements TtsClient {
 정해지면 이 목록에서 지우고 위 내용에 반영한다.
 
 - STT 방식: 유료 API 또는 기기 내장. 정해지기 전에는 `SttClient`를 만들지 않는다.
-- 기종을 바꾼 유저의 로그인: 안드로이드는 카카오·구글, iOS는 카카오·Apple로 정해졌다. 구글이나 Apple로 가입한 사람이 기종을 바꿨을 때는 기획이 정하지 않았다.
+- 기종을 바꾼 유저의 로그인: 안드로이드는 구글, iOS는 Apple로만 로그인한다. 가입한 뒤 다른 기종으로 바꿨을 때는 기획이 정하지 않았다.
 - 음성 대화 연결 방식: 전화처럼 이어지는 대화로 간다. STT·LLM·TTS를 이어 붙일지 실시간 음성 모델을 쓸지는 지연과 비용을 재 보고 정한다.
 - 문자 업체
 - 상담사 자격 확인 방법과, 팀이 상담사 등록·취소 처리·후기 검토에 쓸 도구

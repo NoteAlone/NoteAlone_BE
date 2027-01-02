@@ -36,9 +36,6 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      - name: Start PostgreSQL
-        run: docker compose up -d --wait --wait-timeout 60
-
       - name: Build & Test
         run: ./gradlew build
 

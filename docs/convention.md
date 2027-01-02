@@ -48,6 +48,12 @@
 - 에러 메시지는 사용자가 읽을 수 있는 문장으로 쓰고 마침표로 끝낸다. 내부 정보나 사용자가 쓴 내용은 넣지 않는다.
 - 요청 값의 형식은 DTO에서 Bean Validation으로 검사하고, 어노테이션마다 `message`를 적는다. DB 조회가 필요한 규칙은 service에서 검사한다.
 
+## 테스트
+
+- 앱 전체를 띄우는 테스트에는 `@SpringBootTest` 대신 `@IntegrationTest`를 붙인다. `@SpringBootTest`만 쓰면 로컬 DB에 연결한다.
+- `@DataJpaTest`에는 `@Import(TestcontainersConfiguration.class)`를 함께 붙인다.
+- 모든 테스트가 DB 하나를 같이 쓴다. 저장한 데이터가 다른 테스트에 남지 않게 `@Transactional`로 되돌리거나 직접 지운다. `@DataJpaTest`는 자동으로 되돌린다.
+
 ## API 문서
 
 - 실패 응답은 `@ApiResponse`로 적지 않고 `ErrorCode` Enum에서 가져온다. 메시지나 상태 코드는 Enum만 고치면 문서도 바뀐다.

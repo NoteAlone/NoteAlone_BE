@@ -2,12 +2,12 @@ package com.notealone.global.exception;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.notealone.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-@SpringBootTest
+@IntegrationTest
 class DatabaseErrorDetailTest {
 
     @Autowired private JdbcTemplate jdbcTemplate;
