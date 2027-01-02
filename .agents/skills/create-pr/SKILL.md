@@ -35,6 +35,14 @@ description: Note Alone 서버 저장소의 현재 작업 브랜치를 점검하
 
 `./gradlew build`를 실행한다. 실패하면 PR을 올리지 않고 원인을 알린다. Docker가 꺼져 있어서 실패했으면 켜 달라고 한다. 이 뒤에 코드가 바뀌면 다시 실행한다.
 
+커밋하지 않은 변경을 남겨 두기로 했으면 PR에 올라갈 커밋만 따로 빌드한다. 저장소 밖 임시 경로에 worktree를 만들어 그 안에서 실행하고, 끝나면 지운다.
+
+```bash
+git worktree add --detach <임시 경로> HEAD
+(cd <임시 경로> && ./gradlew build)
+git worktree remove <임시 경로>
+```
+
 ## 4. 작성하고 확인받기
 
 1. 제목과 본문을 쓴다. 제목은 `docs/git.md`의 커밋 메시지 형식을 따르고, 본문은 템플릿의 제목과 순서를 그대로 쓴다.
@@ -49,7 +57,7 @@ description: Note Alone 서버 저장소의 현재 작업 브랜치를 점검하
 본문을 저장소 밖의 임시 파일에 쓰고 올린다. 브랜치 이름에 `#`이 들어가므로 따옴표로 감싼다.
 
 ```bash
-git push -u origin "<브랜치>"
+git push -u origin "<브랜치>" &&
 gh pr create --base <base> --head "<브랜치>" --title "<제목>" --label "<라벨>" \
   --assignee "@me" --reviewer "<리뷰어>" --body-file <임시 파일>
 ```

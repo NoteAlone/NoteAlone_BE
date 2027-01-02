@@ -9,7 +9,7 @@ description: Note Alone 서버 저장소의 GitHub 이슈를 작성해 올린다
 
 1. `docs/git.md`의 "브랜치"와 "이슈" 절을 읽는다.
 2. 작업 종류에 맞는 템플릿 하나를 골라 읽는다. 제목 머리말과 라벨은 템플릿의 `title`, `labels` 값을 쓴다.
-3. `gh issue list --state open --limit 100`으로 같은 작업의 이슈가 이미 있는지 본다. 있으면 새로 만들지 말고 알린다.
+3. `gh issue list --state open --limit 1000`으로 같은 작업의 이슈가 이미 있는지 본다. 있으면 새로 만들지 말고 알린다.
 4. 본문을 쓴다.
    - 템플릿의 각 `label`을 `### ` 제목으로 쓰고, 순서를 지킨다.
    - 필수 항목(`required: true`)을 채울 정보가 없으면 지어내지 말고 물어본다. 선택 항목은 내용이 없으면 뺀다.
@@ -20,7 +20,7 @@ description: Note Alone 서버 저장소의 GitHub 이슈를 작성해 올린다
 6. 본문을 저장소 밖의 임시 파일에 쓰고 올린다. 담당자는 따로 말이 없으면 본인(`@me`)이다.
 
    ```bash
-   gh issue create --title "<제목>" --label "<라벨>" --assignee "@me" --body-file <임시 파일>
+   gh issue create --title "<제목>" --label "<라벨>" --assignee "<담당자>" --body-file <임시 파일>
    ```
 
 7. 이슈 링크와, 나온 번호를 넣은 브랜치 이름을 알려 준다. 브랜치는 만들어 달라고 할 때만 만든다. 이름에 `#`이 들어가므로 따옴표로 감싼다. 아래는 `develop`에서 시작할 때이고, `hotfix`는 `origin/main`에서 시작한다.
