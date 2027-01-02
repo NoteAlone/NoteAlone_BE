@@ -42,6 +42,7 @@ com.notealone
 - 도메인끼리 서로 호출하지 않는다. `counseling → diary`는 되고 `diary → counseling`은 안 된다.
 - `diary`는 다른 도메인을 모른다. 기억 갱신은 일기 저장·삭제 이벤트를, 상담 자료 정리는 삭제 직전 이벤트를 같은 트랜잭션에서 받아 처리한다. 상담 중이라 지울 수 없으면 `counseling`이 예외를 던져 삭제를 되돌린다.
 - `global`에는 두 도메인 이상이 쓰는 코드만 넣는다.
+- 호출 순서, 다른 도메인의 repository 사용, 도메인 사이의 순환, `diary → counseling`, `ai/infra` 직접 사용은 `ArchitectureTest`가 검사한다. 규칙을 바꾸면 이 테스트도 함께 고친다.
 
 ## 외부 API 분리 (포트-어댑터)
 
