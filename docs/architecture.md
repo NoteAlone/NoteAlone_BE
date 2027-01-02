@@ -40,10 +40,11 @@ com.notealone
 - 도메인 안에서는 controller → service → repository 순서로만 호출한다.
 - `domain`은 controller, service, repository, dto와 Spring 웹 타입(`org.springframework.http`, `org.springframework.web`)을 참조하지 않는다.
 - 다른 도메인의 데이터가 필요하면 그 도메인의 service를 호출한다. 예: `counseling`에서 상담사에게 보여 줄 일기가 필요하면 `DiaryService`를 호출한다.
+- 다른 도메인의 Entity를 직접 쓰지 않는다. 다른 도메인의 `domain` 패키지에서는 Enum만 쓸 수 있다. service는 다른 도메인에 Entity 대신 DTO나 ID를 넘긴다.
 - 도메인끼리 서로 호출하지 않는다. `counseling → diary`는 되고 `diary → counseling`은 안 된다.
 - `diary`는 다른 도메인을 모른다. 기억 갱신은 일기 저장·삭제 이벤트를, 상담 자료 정리는 삭제 직전 이벤트를 같은 트랜잭션에서 받아 처리한다. 상담 중이라 지울 수 없으면 `counseling`이 예외를 던져 삭제를 되돌린다.
 - `global`에는 두 도메인 이상이 쓰는 코드만 넣는다.
-- 호출 순서, `domain`의 참조, 다른 도메인의 repository 사용, 도메인 사이의 순환, `diary`의 다른 도메인 사용, `ai/infra` 직접 사용은 `ArchitectureTest`가 검사한다. 규칙을 통과시키려고 테스트를 지우거나 예외를 추가하지 않는다. 규칙을 바꾸기로 했으면 이 문서와 테스트를 함께 고친다.
+- 호출 순서, `domain`의 참조, 다른 도메인의 repository와 Entity 사용, 도메인 사이의 순환, `diary`의 다른 도메인 사용, `ai/infra` 직접 사용은 `ArchitectureTest`가 검사한다. 규칙을 통과시키려고 테스트를 지우거나 예외를 추가하지 않는다. 규칙을 바꾸기로 했으면 이 문서와 테스트를 함께 고친다.
 
 ## 외부 API 분리 (포트-어댑터)
 

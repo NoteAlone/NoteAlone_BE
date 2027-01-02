@@ -2,10 +2,12 @@ package com.notealone.architecture;
 
 import static com.tngtech.archunit.base.DescribedPredicate.alwaysTrue;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackage;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackages;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
+import static java.util.function.Predicate.not;
 
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
@@ -15,6 +17,7 @@ import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+import java.util.function.Predicate;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -103,8 +106,25 @@ class ArchitectureTest {
     void 다른_도메인의_repository를_직접_쓰지_않는다() {
         check(
                 classes()
-                        .should(notDependOnRepositoryOfOtherDomain())
+                        .should(notDependOnOtherDomain("repository", resideInAPackage(REPOSITORY)))
                         .because("다른 도메인의 데이터는 그 도메인의 service로 가져온다"));
+    }
+
+    // global과 ai는 도메인이 아니므로 뺀다
+    @Test
+    void 다른_도메인의_Entity를_직접_쓰지_않는다() {
+        check(
+                classes()
+                        .that()
+                        .resideOutsideOfPackages(ROOT + ".global..", ROOT + ".ai..")
+                        .should(
+                                notDependOnOtherDomain(
+                                        "Entity",
+                                        resideInAPackage(DOMAIN)
+                                                .and(resideOutsideOfPackage(ROOT + ".global.."))
+                                                .and(not(JavaClass::isEnum))))
+                        .because(
+                                "다른 도메인의 domain 패키지에서는 Enum만 쓰고, Entity 대신 service가 넘기는 DTO나 ID를 쓴다"));
     }
 
     // global의 설정 코드는 도메인을 참조할 수 있어 순환 검사에서 뺀다
@@ -151,13 +171,15 @@ class ArchitectureTest {
         rule.allowEmptyShould(true).check(CLASSES);
     }
 
-    private static ArchCondition<JavaClass> notDependOnRepositoryOfOtherDomain() {
-        return new ArchCondition<>("다른 도메인의 repository를 쓰지 않는다") {
+    private static ArchCondition<JavaClass> notDependOnOtherDomain(
+            String name, Predicate<JavaClass> target) {
+        return new ArchCondition<>("다른 도메인의 " + name + "를 쓰지 않는다") {
             @Override
             public void check(JavaClass origin, ConditionEvents events) {
                 origin.getDirectDependenciesFromSelf().stream()
+                        // 배열은 원소 타입으로 검사한다
                         .filter(dependency ->
-                                resideInAPackage(REPOSITORY).test(dependency.getTargetClass()))
+                                target.test(dependency.getTargetClass().getBaseComponentType()))
                         .filter(dependency ->
                                 !domainOf(origin).equals(domainOf(dependency.getTargetClass())))
                         .forEach(dependency ->
