@@ -5,7 +5,7 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.context.annotation.Bean;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-// DB를 쓰는 테스트에 @Import로 붙인다. application-local.yaml의 DB 대신 이 컨테이너에 연결된다.
+// @IntegrationTest에 들어 있다. application-local.yaml의 DB 대신 이 컨테이너에 연결된다.
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
 

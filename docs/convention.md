@@ -50,7 +50,8 @@
 
 ## 테스트
 
-- DB를 쓰는 테스트(`@SpringBootTest`, `@DataJpaTest`)에는 `@Import(TestcontainersConfiguration.class)`를 붙인다. 빠뜨리면 로컬 DB에 연결한다.
+- 앱 전체를 띄우는 테스트에는 `@SpringBootTest` 대신 `@IntegrationTest`를 붙인다. `@SpringBootTest`만 쓰면 로컬 DB에 연결한다.
+- `@DataJpaTest`에는 `@Import(TestcontainersConfiguration.class)`를 함께 붙인다.
 - 모든 테스트가 DB 하나를 같이 쓴다. 저장한 데이터가 다른 테스트에 남지 않게 `@Transactional`로 되돌리거나 직접 지운다. `@DataJpaTest`는 자동으로 되돌린다.
 
 ## API 문서
