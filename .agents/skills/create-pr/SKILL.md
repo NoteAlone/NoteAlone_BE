@@ -38,11 +38,12 @@ description: Note Alone 서버 저장소의 현재 작업 브랜치를 점검하
 커밋하지 않은 변경을 남겨 두기로 했으면 PR에 올라갈 커밋만 따로 빌드한다. 저장소 밖 임시 경로에 worktree를 만들어 그 안에서 실행하고, 끝나면 지운다. 지운 뒤에도 빌드의 성공 여부가 결과로 남게 한다.
 
 ```bash
-git worktree add --detach <임시 경로> HEAD
-(cd <임시 경로> && ./gradlew build)
-result=$?
-git worktree remove <임시 경로>
-(exit $result)
+git worktree add --detach <임시 경로> HEAD && {
+  (cd <임시 경로> && ./gradlew build)
+  result=$?
+  git worktree remove <임시 경로>
+  (exit $result)
+}
 ```
 
 ## 4. 작성하고 확인받기
