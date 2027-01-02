@@ -2,6 +2,7 @@ package com.notealone.architecture;
 
 import static com.tngtech.archunit.base.DescribedPredicate.alwaysTrue;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackages;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
@@ -19,6 +20,8 @@ import org.junit.jupiter.api.Test;
 /**
  * docs/architecture.md의 의존 규칙을 검사한다.
  *
+ * <p>규칙을 통과시키려고 테스트를 지우거나 예외를 추가하지 않는다.
+ *
  * <p>아직 없는 패키지가 있어도 통과하도록 모든 규칙에 allowEmptyShould(true)를 쓴다.
  */
 class ArchitectureTest {
@@ -27,6 +30,8 @@ class ArchitectureTest {
     private static final String CONTROLLER = ROOT + ".*.controller..";
     private static final String SERVICE = ROOT + ".*.service..";
     private static final String REPOSITORY = ROOT + ".*.repository..";
+    private static final String DOMAIN = ROOT + ".*.domain..";
+    private static final String DTO = ROOT + ".*.dto..";
 
     private static final JavaClasses CLASSES =
             new ClassFileImporter()
@@ -70,6 +75,31 @@ class ArchitectureTest {
     }
 
     @Test
+    void domain은_바깥_계층과_dto를_쓰지_않는다() {
+        check(
+                noClasses()
+                        .that()
+                        .resideInAPackage(DOMAIN)
+                        .should()
+                        .dependOnClassesThat()
+                        .resideInAnyPackage(CONTROLLER, SERVICE, REPOSITORY, DTO)
+                        .because("Entity와 Enum은 바깥 계층과 응답 형식을 모른다"));
+    }
+
+    @Test
+    void domain은_Spring_웹_타입을_쓰지_않는다() {
+        check(
+                noClasses()
+                        .that()
+                        .resideInAPackage(DOMAIN)
+                        .should()
+                        .dependOnClassesThat()
+                        .resideInAnyPackage(
+                                "org.springframework.http..", "org.springframework.web..")
+                        .because("Entity와 Enum은 HTTP를 모른다"));
+    }
+
+    @Test
     void 다른_도메인의_repository를_직접_쓰지_않는다() {
         check(
                 classes()
@@ -87,17 +117,22 @@ class ArchitectureTest {
                         .ignoreDependency(resideInAPackage(ROOT + ".global.."), alwaysTrue()));
     }
 
-    // 순환 검사는 반대 방향 호출이 이미 있을 때만 실패하므로 이 방향은 따로 막는다
+    // 순환 검사는 반대 방향 호출이 이미 있을 때만 실패하므로 diary는 따로 막는다. ai/infra는 아래 규칙이 막는다
     @Test
-    void diary는_counseling을_쓰지_않는다() {
+    void diary는_다른_도메인을_쓰지_않는다() {
         check(
                 noClasses()
                         .that()
                         .resideInAPackage(ROOT + ".diary..")
                         .should()
-                        .dependOnClassesThat()
-                        .resideInAPackage(ROOT + ".counseling..")
-                        .because("counseling → diary 방향으로만 호출한다"));
+                        .dependOnClassesThat(
+                                resideInAPackage(ROOT + ".*..")
+                                        .and(
+                                                resideOutsideOfPackages(
+                                                        ROOT + ".diary..",
+                                                        ROOT + ".global..",
+                                                        ROOT + ".ai..")))
+                        .because("diary는 다른 도메인을 모른다"));
     }
 
     @Test
