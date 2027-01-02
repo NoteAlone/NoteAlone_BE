@@ -10,7 +10,7 @@ description: Note Alone 서버 저장소의 현재 작업 브랜치를 점검하
 ## 1. 브랜치 확인
 
 1. `docs/git.md`를 읽고 현재 브랜치의 이름으로 이슈 번호와 base 브랜치를 정한다. `main`이나 `develop`에 있거나 이름에 이슈 번호가 없으면 멈추고 물어본다.
-2. `gh issue view <번호>`로 이슈가 열려 있고 이 작업의 이슈가 맞는지 확인한다.
+2. `gh issue view <번호>`로 이슈가 열려 있고 이 작업의 이슈가 맞는지, 라벨이 무엇인지 확인한다.
 3. `gh pr list --head "<브랜치>"`로 이미 열린 PR이 있는지 본다. 있으면 새로 만들지 말고 알린다.
 4. `git status --short`에 커밋하지 않은 변경이 있으면 보여 주고 어떻게 할지 물어본다. 마음대로 커밋하거나 버리지 않는다.
 5. `git fetch origin` 후 `git log HEAD..origin/<base>`에 커밋이 있으면 base를 현재 브랜치에 merge할지 물어본다.
@@ -39,8 +39,8 @@ description: Note Alone 서버 저장소의 현재 작업 브랜치를 점검하
 
 ```bash
 git worktree add --detach <임시 경로> HEAD && {
-  (cd <임시 경로> && ./gradlew build)
-  result=$?
+  result=0
+  (cd <임시 경로> && ./gradlew build) || result=$?
   git worktree remove <임시 경로>
   (exit $result)
 }
